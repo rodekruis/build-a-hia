@@ -79,6 +79,7 @@ def test_arabic_image_only_pdf_uses_selected_recognizer(converter, tmp_path):
     draw = ImageDraw.Draw(image)
     # Pre-shaped synthetic text also works on Pillow builds without libraqm.
     text = get_display("ﻣﺮﻛﺰ ﺍﻟﻤﺴﺎﻋﺪﺓ")
+    assert isinstance(text, str)
     for y in (100, 300, 500):
         draw.text((200, y), text, fill="black", font=font)
     path = tmp_path / "arabic.pdf"

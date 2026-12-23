@@ -142,7 +142,7 @@ Set `SECRET_KEY`, `HIA_STORAGE_BACKEND=azure` and `AZURE_STORAGE_ACCOUNT_NAME` a
 gunicorn wsgi:app --bind 0.0.0.0:8000 --workers 2 --timeout 120
 ```
 
-The Docker image serves the web app by default; jobs override the command with `/app/.venv/bin/hia-worker convert`, `generate` or `cleanup` (the same as `python -m build_a_hia.worker`). The generate job's managed identity needs the `Cognitive Services OpenAI User` role on the Foundry resource.
+The Docker image uses Python 3.14 because the locked ONNX Runtime does not provide Python 3.15 wheels. It serves the web app by default; jobs override the command with `/app/.venv/bin/hia-worker convert`, `generate` or `cleanup` (the same as `python -m build_a_hia.worker`). The generate job's managed identity needs the `Cognitive Services OpenAI User` role on the Foundry resource.
 
 To deploy to Azure Container Apps, fill in the settings at the top of [infra/deploy.cmd](infra/deploy.cmd) and run it from cmd after `az login`. It builds the image in Azure Container Registry, creates or updates one managed identity with its roles, the web app, the queue-triggered `hia-convert` and `hia-generate` jobs and the hourly `hia-cleanup` job. Run it again to deploy a new version, or pass an existing image tag to skip the build. Restrict access to the web app (Container Apps authentication or IP restrictions) before sharing its address.
 
@@ -150,6 +150,7 @@ To deploy to Azure Container Apps, fill in the settings at the top of [infra/dep
 
 - [ci.yml](.github/workflows/ci.yml) runs the checks on every push and pull request.
 - [deploy-prod.yml](.github/workflows/deploy-prod.yml) runs on every push to `main` (or manually): it builds the image, pushes it to the container registry, points the three jobs and then the web app at it, and checks `/health`. It only updates images; `infra/deploy.cmd` creates the resources and changes settings.
+  Only one production workflow runs at a time. A new run can replace a pending run, but it does not interrupt an active deployment.
 
 ## AI Disclaimer
 
